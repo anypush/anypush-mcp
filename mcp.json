@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "anypush": {
+      "type": "http",
+      "url": "https://anypush.app/mcp"
+    }
+  }
+}

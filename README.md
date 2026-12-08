@@ -1,0 +1,88 @@
+# anypush for AI agents
+
+Let an AI agent or a script ask a person on their phone and wait for the answer, or send them a notification,
+with [anypush](https://anypush.app), an app for Android and iPhone.
+
+This repository holds the setup for anypush's hosted MCP server and an Agent Skill for agents that run shell
+commands. There is nothing to install or run: the server is `https://anypush.app/mcp`.
+
+## The MCP server
+
+- **Address:** `https://anypush.app/mcp`, Streamable HTTP. In the MCP Registry as `app.anypush/anypush`.
+- **Sign-in:** OAuth. Clients that register themselves need no client id. When the client opens the sign-in page,
+  it shows a short code: open anypush on your phone, tap **Connect an agent**, type the code and approve. No password
+  or email passes through the agent, and the agent never sees a channel's address.
+- **Each agent gets a channel of its own** in the app, named after it. There you can see what it sent, set its
+  highest priority, its daily limit and whether quiet hours hold its messages, or disconnect it. A disconnected
+  agent loses access at once.
+
+Most clients take a server entry like the one in [`mcp.json`](mcp.json):
+
+```json
+{
+  "mcpServers": {
+    "anypush": { "type": "http", "url": "https://anypush.app/mcp" }
+  }
+}
+```
+
+A client with a command line usually has an "add a remote HTTP server" command: give it the name `anypush` and the
+address above.
+
+### Tools
+
+| Tool | What it does | Arguments |
+|---|---|---|
+| `notify` | Sends a notification. | `message` (required), `title`, `priority` (`low`, `normal`, `high`), `link` (https) |
+| `ask` | Asks a question with 2 to 8 answers to tap, a typed reply, or both, and waits up to `wait_seconds` (at most 50) for the answer. | `question` (required), `title`, `choices`, `reply`, `default`, `expires` (such as `30m`, `2h`; 24 hours unless set, at most 7 days), `sensitive`, `wait_seconds` |
+| `get_answer` | Reads a question's answer, waiting up to `wait_seconds` (at most 50). | `id` (from `ask`), `wait_seconds` |
+| `cancel_ask` | Takes back a question nobody needs answered any more. | `id` |
+
+With a `default`, a question that nobody answers within `wait_seconds` closes with that answer. Without one, it
+stays open until it expires, and `get_answer` reads the answer when it comes. Treat "no answer" as no.
+
+An agent that signs in with the `notify` scope alone gets `notify` alone.
+
+## Without MCP: one HTTP request
+
+A channel's address takes the same questions over plain HTTP. Make a channel in the app and copy its address. The
+address is a secret: anyone who has it can send to the phone, so keep it in an environment variable, never in code.
+
+```sh
+curl -H "Actions: Deploy, Hold" \
+     -H "Default: Hold" \
+     -H "Wait: 10m" \
+     -d "Deploy build 412 to production?" \
+     https://anypush.app/h/YOUR_CHANNEL_TOKEN
+```
+
+The request waits until the person answers (here at most 10 minutes; `Wait` goes up to 15) and returns:
+
+```json
+{"answer":"Deploy","ask":{"choices":["Deploy","Hold"],"reply":false,"default":"Hold","sensitive":false,"status":"answered","answer":"Deploy","answered_via":"app"},"duplicate":false,"id":2143,"timed_out":false}
+```
+
+(Shortened: the full answer also has `expires_at`, `answered_at` and `status_url`.) The other headers: `Reply: yes`
+for a typed answer, `Expires`, `Sensitive: yes`, `Callback` (an https address that gets the outcome in a signed
+POST) and `Idempotency-Key` (a retry waits on the same question). Without `Wait` the answer is `202` with a
+`status_url`, which takes `?wait=` up to 900 seconds. All of it, with live examples:
+[anypush.app/ai-agent-approvals](https://anypush.app/ai-agent-approvals). As OpenAPI:
+[anypush.app/h/openapi.json](https://anypush.app/h/openapi.json).
+
+## The Agent Skill
+
+[`skills/anypush-ask`](skills/anypush-ask/SKILL.md) tells an agent that runs shell commands how to ask before a
+step that cannot be undone, through a channel's address in the `ANYPUSH_CHANNEL` environment variable. Copy the
+folder to wherever your agent reads skills from.
+
+## On the phone
+
+On Android, up to three answers are buttons on the notification (two beside Reply); with more, a tap opens the
+question in the app. On an iPhone, a tap opens the question in the app. The first answer counts.
+
+Get anypush on [Google Play](https://play.google.com/store/apps/details?id=app.anypush&utm_source=github&utm_medium=readme&utm_campaign=anypush-mcp)
+or the [App Store](https://apps.apple.com/app/id6843514777). Free to start, no ads.
+
+## License
+
+MIT
