@@ -78,8 +78,8 @@ folder to wherever your agent reads skills from.
 ## Claude Code hooks
 
 Claude Code also reaches the phone without MCP, through its hooks: a notification when it finishes or waits for
-you, and a `PermissionRequest` hook that puts Allow and Deny for its permission prompts on your phone. The hook
-settings and the script, tested with Claude Code 2.1.341:
+you, and a `PermissionRequest` hook that puts Allow and Deny for its permission prompts on your phone. The files
+are in [`hooks/claude-code`](hooks/claude-code); the walkthrough, tested with Claude Code 2.1.341:
 [anypush.app/claude-code-notifications](https://anypush.app/claude-code-notifications).
 
 ## On the phone

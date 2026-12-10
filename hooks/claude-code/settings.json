@@ -1,0 +1,40 @@
+{
+  "env": {
+    "ANYPUSH_URL": "https://anypush.app/h/your-token"
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r .message | curl -s -H 'Title: Claude Code needs you' --data-binary @- \"$ANYPUSH_URL\" > /dev/null"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '(.last_assistant_message // \"\") | if . == \"\" then \"Done.\" else .[0:1000] end' | curl -s -H 'Title: Claude Code is done' --data-binary @- \"$ANYPUSH_URL\" > /dev/null"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/anypush-approve.sh",
+            "timeout": 330
+          }
+        ]
+      }
+    ]
+  }
+}
