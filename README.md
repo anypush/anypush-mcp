@@ -75,6 +75,13 @@ POST) and `Idempotency-Key` (a retry waits on the same question). Without `Wait`
 step that cannot be undone, through a channel's address in the `ANYPUSH_CHANNEL` environment variable. Copy the
 folder to wherever your agent reads skills from.
 
+## Claude Code hooks
+
+Claude Code also reaches the phone without MCP, through its hooks: a notification when it finishes or waits for
+you, and a `PermissionRequest` hook that puts Allow and Deny for its permission prompts on your phone. The hook
+settings and the script, tested with Claude Code 2.1.341:
+[anypush.app/claude-code-notifications](https://anypush.app/claude-code-notifications).
+
 ## On the phone
 
 On Android, up to three answers are buttons on the notification (two beside Reply); with more, a tap opens the
