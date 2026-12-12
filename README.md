@@ -38,8 +38,9 @@ address above.
 | `get_answer` | Reads a question's answer, waiting up to `wait_seconds` (at most 50). | `id` (from `ask`), `wait_seconds` |
 | `cancel_ask` | Takes back a question nobody needs answered any more. | `id` |
 
-With a `default`, a question that nobody answers within `wait_seconds` closes with that answer. Without one, it
-stays open until it expires, and `get_answer` reads the answer when it comes. Treat "no answer" as no.
+A question stays open until it expires, also after `wait_seconds` runs out, and `get_answer` reads the answer when
+it comes. A `default` is the answer only when the question expires and nobody has answered it. Treat "no answer"
+as no.
 
 An agent that signs in with the `notify` scope alone gets `notify` alone.
 
