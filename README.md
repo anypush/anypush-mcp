@@ -69,11 +69,15 @@ POST) and `Idempotency-Key` (a retry waits on the same question). Without `Wait`
 [anypush.app/ai-agent-approvals](https://anypush.app/ai-agent-approvals). As OpenAPI:
 [anypush.app/h/openapi.json](https://anypush.app/h/openapi.json).
 
-## The Agent Skill
+## Agent Skills
 
-[`skills/anypush-ask`](skills/anypush-ask/SKILL.md) tells an agent that runs shell commands how to ask before a
-step that cannot be undone, through a channel's address in the `ANYPUSH_CHANNEL` environment variable. Copy the
-folder to wherever your agent reads skills from.
+Copy a folder to wherever your agent reads skills from.
+
+- [`skills/anypush`](skills/anypush/SKILL.md), with the MCP server: when to reach you (a long task ended, the agent
+  is stuck) and when to ask first. To give an agent the same rules without a skill, paste the text from
+  [anypush.app/ai-agent-approvals](https://anypush.app/ai-agent-approvals) into it.
+- [`skills/anypush-ask`](skills/anypush-ask/SKILL.md), without MCP: an agent that runs shell commands asks before a
+  step that cannot be undone, through a channel's address in the `ANYPUSH_CHANNEL` environment variable.
 
 ## Claude Code hooks
 
