@@ -95,6 +95,12 @@ question in the app. On an iPhone, a tap opens the question in the app. The firs
 Get anypush on [Google Play](https://play.google.com/store/apps/details?id=app.anypush&utm_source=github&utm_medium=readme&utm_campaign=anypush-mcp)
 or the [App Store](https://apps.apple.com/app/id6843514777). Free to start, no ads.
 
+## Alerts from Prometheus Alertmanager and Grafana
+
+[anypush-alertmanager](https://github.com/anypush/anypush-alertmanager) connects the same way (a code or a QR
+code, approved in the app) and turns each firing alert group into a question: Ack makes a silence in
+Alertmanager or Grafana, a typed reply goes to your agent.
+
 ## License
 
 MIT
