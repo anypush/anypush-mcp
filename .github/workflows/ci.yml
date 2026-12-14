@@ -1,0 +1,23 @@
+# What this repository can check without the anypush service: its JSON parses and the hook script is sound shell.
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: the JSON files parse
+        run: |
+          for f in mcp.json hooks/claude-code/settings.json; do jq -e . "$f" > /dev/null; done
+      - name: the MCP entry points at the hosted server
+        run: jq -e '.mcpServers.anypush.url == "https://anypush.app/mcp"' mcp.json
+      - name: shellcheck the hook
+        run: shellcheck hooks/claude-code/*.sh
+      - name: no channel address in the repository
+        run: |
+          if grep -rIEn 'anypush\.app/h/[a-z2-7]{24,52}' --exclude-dir=.git .; then
+            echo "a real-looking channel address is in the repository"; exit 1
+          fi
