@@ -3,6 +3,11 @@
 Let an AI agent or a script ask a person on their phone and wait for the answer, or send them a notification,
 with [anypush](https://anypush.app), an app for Android and iPhone.
 
+<p>
+  <img src="docs/img/agent-ask.png" width="260" alt="Claude Code asks in anypush: Deploy v2.3 to production? 214 tests passed, 3 files changed in checkout. Answer by 6:48 PM, with Deploy and Hold buttons">
+  <img src="docs/img/agents.png" width="260" alt="The Agents tab in anypush: Claude Code, Codex, Gemini CLI, Cursor and release-bot, each with what it may send and when it was last used, and Connect">
+</p>
+
 This repository holds the setup for anypush's hosted MCP server and an Agent Skill for agents that run shell
 commands. There is nothing to install or run: the server is `https://anypush.app/mcp`.
 
