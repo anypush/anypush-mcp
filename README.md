@@ -38,14 +38,21 @@ address above.
 
 | Tool | What it does | Arguments |
 |---|---|---|
-| `notify` | Sends a notification. | `message` (required), `title`, `priority` (`low`, `normal`, `high`), `link` (https) |
-| `ask` | Asks a question with 2 to 8 answers to tap, a typed reply, or both, and waits up to `wait_seconds` (at most 50) for the answer. | `question` (required), `title`, `choices`, `reply`, `default`, `expires` (such as `30m`, `2h`; 24 hours unless set, at most 7 days), `sensitive`, `wait_seconds` |
+| `notify` | Sends a notification. | `message` (required), `title`, `priority` (`low`, `normal`, `high`), `link` (https), `image`, `ring`, `idempotency_key` |
+| `ask` | Asks a question with 2 to 8 answers to tap, a typed reply, or both, and waits up to `wait_seconds` (at most 50) for the answer. | `question` (required), `title`, `choices`, `reply`, `default`, `expires` (such as `30m`, `2h`; 24 hours unless set, at most 7 days), `sensitive`, `wait_seconds`, `image`, `ring`, `idempotency_key` |
 | `get_answer` | Reads a question's answer, waiting up to `wait_seconds` (at most 50). | `id` (from `ask`), `wait_seconds` |
 | `cancel_ask` | Takes back a question nobody needs answered any more. | `id` |
+| `upload_image` | Gets a place for a picture that has no https address: send the file (PNG, JPEG or WebP, at most 5 MB) with an HTTP `PUT` to the `upload_url` within 15 minutes, then pass the `image` value it returned to one `notify` or `ask` within an hour. | none |
 
 A question stays open until it expires, also after `wait_seconds` runs out, and `get_answer` reads the answer when
 it comes. A `default` is the answer only when the question expires and nobody has answered it. Treat "no answer"
 as no.
+
+`image` is an https address of a picture (PNG, JPEG or WebP, at most 5 MB) or the value `upload_image` returned; the
+phone shows it with the message. `ring` makes the phone ring, for what cannot wait: it works only when the person
+lets this agent send high priority, at most 3 times an hour, and otherwise the message arrives without ringing and
+the result has `ring_lowered`. A `priority` above what the person allows the agent is lowered the same way
+(`priority_lowered`). An `idempotency_key` (the same for a retry) makes a repeated call within 24 hours send once.
 
 An agent that signs in with the `notify` scope alone gets `notify` alone.
 
@@ -95,10 +102,13 @@ are in [`hooks/claude-code`](hooks/claude-code); the walkthrough, tested with Cl
 ## On the phone
 
 On Android, up to three answers are buttons on the notification (two beside Reply); with more, a tap opens the
-question in the app. On an iPhone, a tap opens the question in the app. The first answer counts.
+question in the app. On an iPhone, a question whose answers are Yes and No or Approve and Deny shows them as buttons
+when you press and hold the notification; any other question opens in the app. A question on a shared channel goes
+to everyone on it, and the first answer counts.
 
 Get anypush on [Google Play](https://play.google.com/store/apps/details?id=app.anypush&utm_source=github&utm_medium=readme&utm_campaign=anypush-mcp)
-or the [App Store](https://apps.apple.com/app/id6843514777). Free to start, no ads.
+or the [App Store](https://apps.apple.com/app/id6843514777). Free to start, no ads. The Free plan holds one channel or
+one connected agent, counted together; a second of either needs Plus (100 channels and 50 agents).
 
 ## Alerts from Prometheus Alertmanager and Grafana
 
